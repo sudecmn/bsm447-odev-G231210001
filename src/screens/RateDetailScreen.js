@@ -1,11 +1,28 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { useEffect, useState } from 'react';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { getFlagEmoji, formatAmount } from '../utils/currency';
 import { formatDate } from '../utils/date';
+import { isRateSaved, addSavedRate, removeSavedRate } from '../storage/savedRatesStorage';
 
 const SAMPLE_AMOUNTS = [1, 10, 100, 1000];
 
 export default function RateDetailScreen({ route }) {
   const { code, rate, date } = route.params;
+  const [isSaved, setIsSaved] = useState(false);
+
+  useEffect(() => {
+    isRateSaved(code).then(setIsSaved);
+  }, [code]);
+
+  async function toggleSaved() {
+    if (isSaved) {
+      await removeSavedRate(code);
+      setIsSaved(false);
+    } else {
+      await addSavedRate({ code, rate, date });
+      setIsSaved(true);
+    }
+  }
 
   return (
     <View style={styles.container}>
@@ -34,6 +51,19 @@ export default function RateDetailScreen({ route }) {
           </View>
         ))}
       </View>
+
+      <Pressable
+        style={({ pressed }) => [
+          styles.saveButton,
+          isSaved && styles.removeButton,
+          pressed && styles.buttonPressed,
+        ]}
+        onPress={toggleSaved}
+      >
+        <Text style={[styles.saveButtonText, isSaved && styles.removeButtonText]}>
+          {isSaved ? 'Kaydedilenlerden çıkar' : 'Kaydet'}
+        </Text>
+      </Pressable>
     </View>
   );
 }
@@ -64,4 +94,19 @@ const styles = StyleSheet.create({
   },
   fromText: { fontSize: 16, color: '#444' },
   toText: { fontSize: 16, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  saveButton: {
+    marginTop: 24,
+    paddingVertical: 14,
+    borderRadius: 12,
+    alignItems: 'center',
+    backgroundColor: '#2f5bea',
+  },
+  removeButton: {
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#e5484d',
+  },
+  buttonPressed: { opacity: 0.7 },
+  saveButtonText: { fontSize: 16, fontWeight: '600', color: '#fff' },
+  removeButtonText: { color: '#e5484d' },
 });
