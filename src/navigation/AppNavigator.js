@@ -1,6 +1,7 @@
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { Ionicons } from '@expo/vector-icons';
 
 import RateListScreen from '../screens/RateListScreen';
 import RateDetailScreen from '../screens/RateDetailScreen';
@@ -11,9 +12,27 @@ const Tab = createBottomTabNavigator();
 
 function MainTabs() {
   return (
-    <Tab.Navigator>
-      <Tab.Screen name="Rates" component={RateListScreen} options={{ title: 'Kurlar' }} />
-      <Tab.Screen name="Saved" component={SavedScreen} options={{ title: 'Kaydedilenler' }} />
+    <Tab.Navigator screenOptions={{ tabBarActiveTintColor: '#2f5bea' }}>
+      <Tab.Screen
+        name="Rates"
+        component={RateListScreen}
+        options={{
+          title: 'Kurlar',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="swap-horizontal" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Saved"
+        component={SavedScreen}
+        options={{
+          title: 'Kaydedilenler',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="bookmark" size={size} color={color} />
+          ),
+        }}
+      />
     </Tab.Navigator>
   );
 }

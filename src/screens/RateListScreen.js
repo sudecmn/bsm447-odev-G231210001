@@ -76,6 +76,7 @@ export default function RateListScreen({ navigation }) {
         data={filteredRates}
         keyExtractor={(item) => item.code}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         renderItem={({ item }) => (
           <RateRow
             code={item.code}
